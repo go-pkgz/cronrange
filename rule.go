@@ -18,7 +18,7 @@ type Rule struct {
 
 // TimeRange represents a time period within a day
 type TimeRange struct {
-	start      time.Duration // minutes since midnight
+	start      time.Duration // since midnight
 	end        time.Duration
 	all        bool
 	overnight  bool // true if range spans across midnight
