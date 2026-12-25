@@ -107,7 +107,7 @@ If the current time matches the range, the command is executed and the exit code
 
 It can be run without the command just to check if the current time is within the range. in this case, the exit code will indicate the result, i.e. 0 if the time is within the range, 1 otherwise.
 
-Install it with:
+Install it with the command below. Go names the binary `cmd`, so rename it to `cronrange` to use it as shown in the examples.
 
 ```bash
 go install github.com/go-pkgz/cronrange/cmd@latest
@@ -130,6 +130,7 @@ cronrange "17:20-21:35 1-5 * *" echo "Running backup"
 
 Exit codes:
 - 0: Time matches range (or command executed successfully)
-- 1: Time outside range (or command failed)
+- 1: Time outside range (or command could not be started)
 - 2: Invalid arguments or parsing error
+- If the command was started and failed, its own exit code, or 255 if it was killed by a signal
 
