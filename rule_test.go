@@ -52,6 +52,26 @@ func TestParseTimeRange(t *testing.T) {
 			s:       "09:60-17:00",
 			wantErr: true,
 		},
+		{
+			name:    "invalid end",
+			s:       "09:00-17:60",
+			wantErr: true,
+		},
+		{
+			name:    "hour is not a number",
+			s:       "aa:00-17:00",
+			wantErr: true,
+		},
+		{
+			name:    "minute is not a number",
+			s:       "09:aa-17:00",
+			wantErr: true,
+		},
+		{
+			name:    "second is not a number",
+			s:       "09:00:aa-17:00",
+			wantErr: true,
+		},
 	}
 
 	for _, tt := range tests {
@@ -146,6 +166,27 @@ func TestParseField(t *testing.T) {
 		{
 			name:    "invalid format",
 			s:       "a-b",
+			min:     0,
+			max:     6,
+			wantErr: true,
+		},
+		{
+			name:    "range end is not a number",
+			s:       "0-b",
+			min:     0,
+			max:     6,
+			wantErr: true,
+		},
+		{
+			name:    "two dashes",
+			s:       "1-2-3",
+			min:     0,
+			max:     6,
+			wantErr: true,
+		},
+		{
+			name:    "value is not a number",
+			s:       "a",
 			min:     0,
 			max:     6,
 			wantErr: true,
