@@ -28,6 +28,11 @@ func TestParseTimeRange(t *testing.T) {
 			want: "09:00:11-17:00:22",
 		},
 		{
+			name: "seconds only at the end",
+			s:    "09:00-17:00:02",
+			want: "09:00:00-17:00:02",
+		},
+		{
 			name: "evening range",
 			s:    "17:20-21:35",
 			want: "17:20-21:35",
@@ -109,6 +114,20 @@ func TestParseField(t *testing.T) {
 			min:  0,
 			max:  6,
 			want: "1-3,5-6",
+		},
+		{
+			name: "unsorted duplicates and trailing single values",
+			s:    "6,1,2,2,4",
+			min:  0,
+			max:  6,
+			want: "1-2,4,6",
+		},
+		{
+			name: "explicit full range",
+			s:    "0-6",
+			min:  0,
+			max:  6,
+			want: "0-6",
 		},
 		{
 			name:    "out of range",

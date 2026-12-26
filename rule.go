@@ -2,7 +2,8 @@ package cronrange
 
 import (
 	"fmt"
-	"sort"
+	"maps"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
@@ -88,16 +89,10 @@ func parseTimeRange(s string) (TimeRange, error) {
 		return TimeRange{}, err
 	}
 
-	// Check if this is an overnight range
-	overnight := false
-	if end < start {
-		overnight = true
-	}
-
 	return TimeRange{
 		start:      start,
 		end:        end,
-		overnight:  overnight,
+		overnight:  end < start,
 		hasSeconds: hasStartSeconds || hasEndSeconds,
 	}, nil
 }
@@ -246,61 +241,33 @@ func (tr TimeRange) String() string {
 		return "*"
 	}
 
-	startH := tr.start / time.Hour
-	startM := (tr.start % time.Hour) / time.Minute
-	startS := (tr.start % time.Minute) / time.Second
-	endH := tr.end / time.Hour
-	endM := (tr.end % time.Hour) / time.Minute
-	endS := (tr.end % time.Minute) / time.Second
-
+	layout := "15:04"
 	if tr.hasSeconds {
-		return fmt.Sprintf("%02d:%02d:%02d-%02d:%02d:%02d",
-			startH, startM, startS, endH, endM, endS)
+		layout = time.TimeOnly
 	}
-	return fmt.Sprintf("%02d:%02d-%02d:%02d", startH, startM, endH, endM)
+	midnight := time.Time{}
+	return midnight.Add(tr.start).Format(layout) + "-" + midnight.Add(tr.end).Format(layout)
 }
 
 // String returns the string representation of a Field
 func (f Field) String() string {
-	if f.all {
+	if f.all || len(f.values) == 0 {
 		return "*"
 	}
 
-	// get all values from the map
-	var vals []int
-	for v := range f.values {
-		vals = append(vals, v)
-	}
-	if len(vals) == 0 {
-		return "*"
-	}
-
-	// sort values
-	sort.Ints(vals)
-
-	// find ranges and individual values
+	vals := slices.Sorted(maps.Keys(f.values))
 	var ranges []string
-	start := vals[0]
-	prev := start
-
-	for i := 1; i < len(vals); i++ {
-		if vals[i] != prev+1 {
-			// end of a range or single value
-			if start == prev {
-				ranges = append(ranges, fmt.Sprintf("%d", start))
-			} else {
-				ranges = append(ranges, fmt.Sprintf("%d-%d", start, prev))
-			}
-			start = vals[i]
+	for len(vals) > 0 {
+		n := 1
+		for n < len(vals) && vals[n] == vals[n-1]+1 {
+			n++
 		}
-		prev = vals[i]
-	}
-
-	// handle the last range or value
-	if start == prev {
-		ranges = append(ranges, fmt.Sprintf("%d", start))
-	} else {
-		ranges = append(ranges, fmt.Sprintf("%d-%d", start, prev))
+		if n == 1 {
+			ranges = append(ranges, strconv.Itoa(vals[0]))
+		} else {
+			ranges = append(ranges, fmt.Sprintf("%d-%d", vals[0], vals[n-1]))
+		}
+		vals = vals[n:]
 	}
 
 	return strings.Join(ranges, ",")
