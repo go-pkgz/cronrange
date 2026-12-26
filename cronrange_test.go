@@ -1,6 +1,7 @@
 package cronrange
 
 import (
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -209,17 +210,6 @@ func TestMatch(t *testing.T) {
 }
 
 func TestParseFromReader(t *testing.T) {
-	equal := func(a, b []string) bool {
-		if len(a) != len(b) {
-			return false
-		}
-		for i := range a {
-			if a[i] != b[i] {
-				return false
-			}
-		}
-		return true
-	}
 	tests := []struct {
 		name    string
 		input   string
@@ -264,7 +254,7 @@ func TestParseFromReader(t *testing.T) {
 			for _, rule := range got {
 				gotStr = append(gotStr, rule.String())
 			}
-			if !equal(gotStr, tt.want) {
+			if !slices.Equal(gotStr, tt.want) {
 				t.Errorf("ParseFromReader() = %v, want %v", gotStr, tt.want)
 			}
 		})

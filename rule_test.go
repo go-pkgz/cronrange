@@ -28,6 +28,11 @@ func TestParseTimeRange(t *testing.T) {
 			want: "09:00:11-17:00:22",
 		},
 		{
+			name: "seconds only at the end",
+			s:    "09:00-17:00:02",
+			want: "09:00:00-17:00:02",
+		},
+		{
 			name: "evening range",
 			s:    "17:20-21:35",
 			want: "17:20-21:35",
@@ -45,6 +50,26 @@ func TestParseTimeRange(t *testing.T) {
 		{
 			name:    "invalid minute",
 			s:       "09:60-17:00",
+			wantErr: true,
+		},
+		{
+			name:    "invalid end",
+			s:       "09:00-17:60",
+			wantErr: true,
+		},
+		{
+			name:    "hour is not a number",
+			s:       "aa:00-17:00",
+			wantErr: true,
+		},
+		{
+			name:    "minute is not a number",
+			s:       "09:aa-17:00",
+			wantErr: true,
+		},
+		{
+			name:    "second is not a number",
+			s:       "09:00:aa-17:00",
 			wantErr: true,
 		},
 	}
@@ -111,6 +136,20 @@ func TestParseField(t *testing.T) {
 			want: "1-3,5-6",
 		},
 		{
+			name: "unsorted duplicates and trailing single values",
+			s:    "6,1,2,2,4",
+			min:  0,
+			max:  6,
+			want: "1-2,4,6",
+		},
+		{
+			name: "explicit full range",
+			s:    "0-6",
+			min:  0,
+			max:  6,
+			want: "0-6",
+		},
+		{
 			name:    "out of range",
 			s:       "7",
 			min:     0,
@@ -127,6 +166,27 @@ func TestParseField(t *testing.T) {
 		{
 			name:    "invalid format",
 			s:       "a-b",
+			min:     0,
+			max:     6,
+			wantErr: true,
+		},
+		{
+			name:    "range end is not a number",
+			s:       "0-b",
+			min:     0,
+			max:     6,
+			wantErr: true,
+		},
+		{
+			name:    "two dashes",
+			s:       "1-2-3",
+			min:     0,
+			max:     6,
+			wantErr: true,
+		},
+		{
+			name:    "value is not a number",
+			s:       "a",
 			min:     0,
 			max:     6,
 			wantErr: true,
